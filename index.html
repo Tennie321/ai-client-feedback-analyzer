@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agency Client Feedback & Sentiment Analyzer</title>
+    <meta name="description" content="Zero-dependency Python tool that analyzes client feedback, extracts sentiment, identifies themes, detects urgency, and generates professional reports.">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a0f;
+            color: #e0e0e0;
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated gradient background */
+        .gradient-bg {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse at 20% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 20%, rgba(168, 85, 247, 0.08) 0%, transparent 50%),
+                        radial-gradient(ellipse at 50% 80%, rgba(6, 182, 212, 0.06) 0%, transparent 50%);
+            z-index: -2;
+            animation: gradientShift 15s ease-in-out infinite alternate;
+        }
+
+        .gradient-bg::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse at 80% 80%, rgba(236, 72, 153, 0.05) 0%, transparent 50%);
+            animation: gradientShift2 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes gradientShift {
+            0% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes gradientShift2 {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-20px, -20px); }
+        }
+
+        /* Grid overlay */
+        .grid-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: -1;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+        }
+
+        /* Nav */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #818cf8, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #a0a0b0;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover { color: #fff; }
+
+        .btn-nav {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff !important;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 600 !important;
+            transition: transform 0.2s, box-shadow 0.2s !important;
+        }
+
+        .btn-nav:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Hero */
+        .hero {
+            padding: 100px 0 80px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.2rem);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 20px;
+            letter-spacing: -1.5px;
+        }
+
+        .hero h1 .gradient {
+            background: linear-gradient(135deg, #818cf8, #a78bfa, #e879f9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: #8888a0;
+            max-width: 680px;
+            margin: 0 auto 36px;
+            font-weight: 400;
+            line-height: 1.7;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff;
+            padding: 14px 32px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.06);
+            color: #e0e0e0;
+            padding: 14px 32px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            padding: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #818cf8, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #666680;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        /* Section titles */
+        .section-title {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .section-title h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+        }
+
+        .section-title p {
+            color: #8888a0;
+            font-size: 1rem;
+            max-width: 560px;
+            margin: 0 auto;
+        }
+
+        /* Features */
+        .features-section {
+            padding: 80px 0;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            padding: 28px;
+            transition: transform 0.2s, border-color 0.3s, background 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(99, 102, 241, 0.3);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .feature-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.15));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            font-size: 0.875rem;
+            color: #8888a0;
+            line-height: 1.6;
+        }
+
+        /* Demo / Screenshot */
+        .demo-section {
+            padding: 80px 0;
+        }
+
+        .demo-container {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            overflow: hidden;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .demo-header {
+            display: flex;
+            gap: 8px;
+            padding: 14px 20px;
+            background: rgba(255,255,255,0.04);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .demo-dot { 
+            width: 10px; height: 10px; border-radius: 50%; 
+        }
+        .demo-dot:nth-child(1) { background: #ff5f57; }
+        .demo-dot:nth-child(2) { background: #fdbc40; }
+        .demo-dot:nth-child(3) { background: #33c748; }
+
+        .demo-body {
+            padding: 32px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.8rem;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            color: #a0a0b0;
+        }
+
+        .demo-body .cmd { color: #818cf8; font-weight: 600; }
+        .demo-body .positive { color: #4ade80; }
+        .demo-body .neutral { color: #fbbf24; }
+        .demo-body .negative { color: #f87171; }
+        .demo-body .highlight { color: #c084fc; }
+        .demo-body .dim { color: #555; }
+
+        /* Pricing */
+        .pricing-section {
+            padding: 80px 0;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .pricing-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 36px 28px;
+            text-align: center;
+            transition: transform 0.2s, border-color 0.3s;
+            position: relative;
+        }
+
+        .pricing-card.featured {
+            border-color: rgba(99, 102, 241, 0.3);
+            background: rgba(99, 102, 241, 0.06);
+            transform: scale(1.03);
+        }
+
+        .pricing-card.featured .badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff;
+            padding: 4px 16px;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .pricing-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .pricing-card .price {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin: 16px 0 4px;
+            letter-spacing: -1.5px;
+        }
+
+        .pricing-card .price span {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #666680;
+        }
+
+        .pricing-card .savings {
+            font-size: 0.8rem;
+            color: #4ade80;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .pricing-card ul {
+            list-style: none;
+            text-align: left;
+            margin: 20px 0;
+        }
+
+        .pricing-card ul li {
+            padding: 8px 0;
+            font-size: 0.875rem;
+            color: #b0b0c0;
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .pricing-card ul li::before {
+            content: '✓';
+            color: #4ade80;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .pricing-card .btn-primary {
+            width: 100%;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        /* Use cases */
+        .use-cases-section {
+            padding: 80px 0;
+        }
+
+        .use-cases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .use-case-item {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            padding: 20px;
+            font-size: 0.9rem;
+            color: #b0b0c0;
+            transition: border-color 0.3s;
+        }
+
+        .use-case-item:hover {
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .use-case-item strong {
+            color: #e0e0e0;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* FAQ */
+        .faq-section {
+            padding: 80px 0;
+        }
+
+        .faq-list {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding: 20px 0;
+        }
+
+        .faq-question {
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #e0e0e0;
+            user-select: none;
+        }
+
+        .faq-question::after {
+            content: '+';
+            font-size: 1.3rem;
+            color: #666680;
+            transition: transform 0.3s;
+        }
+
+        .faq-item.active .faq-question::after {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            padding-top: 12px;
+            font-size: 0.9rem;
+            color: #8888a0;
+            line-height: 1.7;
+            display: none;
+        }
+
+        .faq-item.active .faq-answer {
+            display: block;
+        }
+
+        /* Email capture */
+        .email-section {
+            padding: 80px 0;
+        }
+
+        .email-box {
+            background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(139,92,246,0.08));
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 16px;
+            padding: 48px 32px;
+            text-align: center;
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .email-box h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .email-box p {
+            color: #8888a0;
+            font-size: 0.95rem;
+            margin-bottom: 24px;
+        }
+
+        .email-form {
+            display: flex;
+            gap: 12px;
+            max-width: 440px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .email-form input {
+            flex: 1;
+            min-width: 220px;
+            padding: 12px 18px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.06);
+            color: #e0e0e0;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .email-form input:focus {
+            border-color: rgba(99, 102, 241, 0.4);
+        }
+
+        .email-form input::placeholder {
+            color: #555;
+        }
+
+        .email-form button {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+        }
+
+        .email-form button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px 24px;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            margin-top: 40px;
+        }
+
+        footer p {
+            color: #555;
+            font-size: 0.8rem;
+        }
+
+        footer a {
+            color: #818cf8;
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero { padding: 60px 0 40px; }
+            .pricing-card.featured { transform: none; }
+            .nav-links a:not(.btn-nav) { display: none; }
+            .stats-bar { gap: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="gradient-bg"></div>
+    <div class="grid-overlay"></div>
+
+    <nav>
+        <div class="logo">◆ SentimentPro AI</div>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#faq">FAQ</a>
+            <a href="#download" class="btn-nav">Download</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-badge">✦ Zero-Dependency Python CLI</div>
+            <h1>
+                Turn Client Feedback Into<br>
+                <span class="gradient">Actionable Intelligence</span>
+            </h1>
+            <p>
+                Analyze sentiment, extract themes, detect urgency, and generate professional reports — 
+                all from a single zero-dependency Python command. Built for AI automation agencies 
+                who need to scale client relationship management.
+            </p>
+            <div class="hero-cta">
+                <a href="#pricing" class="btn-primary">↓ Get the Analyzer</a>
+                <a href="#demo" class="btn-secondary">▶ See It in Action</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-number">200+</div>
+            <div class="stat-label">Positive Words Lexicon</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">9</div>
+            <div class="stat-label">Theme Categories</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">4</div>
+            <div class="stat-label">Output Formats</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">0</div>
+            <div class="stat-label">Dependencies</div>
+        </div>
+    </div>
+
+    <!-- Features -->
+    <section class="features-section" id="features">
+        <div class="container">
+            <div class="section-title">
+                <h2>Everything You Need to <span class="gradient" style="background:linear-gradient(135deg,#818cf8,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Understand Your Clients</span></h2>
+                <p>From raw feedback to strategic insights in seconds. No API keys, no cloud, no subscriptions — just Python.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Sentiment Classification</h3>
+                    <p>Classifies feedback as positive, negative, or neutral with intensity detection. Handles sarcasm, negators, and intensifiers using a built-in linguistic lexicon.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🧩</div>
+                    <h3>Intelligent Theme Detection</h3>
+                    <p>Automatically maps feedback to 9 thematic categories: Communication, Quality, Timeliness, Results/ROI, Relationship, Pricing/Value, Support, Innovation, Onboarding.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🚨</div>
+                    <h3>Urgency &amp; Risk Scoring</h3>
+                    <p>Detects whether feedback requires immediate action — flags high-urgency items with clear priority markers so nothing slips through the cracks.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📋</div>
+                    <h3>Auto-Extracted Action Items</h3>
+                    <p>Pulls concrete action items and next steps directly from feedback text. Generate client follow-up tasks without manual review.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Professional Reports</h3>
+                    <p>Outputs in 4 formats: console summary, structured JSON (for dashboards), Markdown (for docs), and a full HTML dashboard with visual indicators.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Bulk Processing</h3>
+                    <p>Analyze an entire folder of feedback files in one pass. Supports JSON, CSV, .txt, .md — or use the built-in sample generator for demos and testing.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo -->
+    <section class="demo-section" id="demo">
+        <div class="container">
+            <div class="section-title">
+                <h2>See It <span class="gradient" style="background:linear-gradient(135deg,#818cf8,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">In Action</span></h2>
+                <p>One command. Real output. Zero configuration.</p>
+            </div>
+            <div class="demo-container">
+                <div class="demo-header">
+                    <span class="demo-dot"></span>
+                    <span class="demo-dot"></span>
+                    <span class="demo-dot"></span>
+                </div>
+                <div class="demo-body"><span class="cmd">$</span> python3 feedback_analyzer.py --sample --html dashboard.html
+
+<span class="highlight">═══ Client Feedback Analyzer v1.0 ═══</span>
+<span class="dim">Processing 24 feedback items...</span>
+
+<span class="highlight">📊 Sentiment Overview</span>
+  Positive:  <span class="positive">███████████████░</span> 14 (58.3%)
+  Negative:  <span class="negative">█████░░░░░░░░░░░</span>  5 (20.8%)
+  Neutral:   <span class="neutral">█████░░░░░░░░░░░</span>  5 (20.8%)
+
+<span class="highlight">🏷️  Top Themes Detected</span>
+  <span class="positive">●</span> Results/ROI       —  6 mentions
+  <span class="positive">●</span> Communication     —  5 mentions
+  <span class="neutral">●</span> Timeliness        —  4 mentions
+  <span class="negative">●</span> Pricing/Value     —  3 mentions
+
+<span class="highlight">🚨 High Urgency Items: 2</span>
+  <span class="negative">!!</span> "Billing discrepancies need resolution immediately"
+  <span class="negative">!!</span> "Missed two deadlines this month — losing confidence"
+
+<span class="highlight">✅ Action Items Extracted: 7</span>
+  <span class="dim">→ Review billing process for automation errors</span>
+  <span class="dim">→ Schedule check-in call with client</span>
+  <span class="dim">→ Share updated project timeline by Friday</span>
+
+<span class="highlight">📁 Reports Generated:</span>
+  <span class="positive">✓</span> feedback_report.json
+  <span class="positive">✓</span> feedback_report.md
+  <span class="positive">✓</span> dashboard.html</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Use Cases -->
+    <section class="use-cases-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Who <span class="gradient" style="background:linear-gradient(135deg,#818cf8,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Uses It</span></h2>
+                <p>Every role in an AI automation agency that touches client relationships.</p>
+            </div>
+            <div class="use-cases-grid">
+                <div class="use-case-item">
+                    <strong>🏢 Agency Account Managers</strong>
+                    Review client feedback at scale before quarterly reviews
+                </div>
+                <div class="use-case-item">
+                    <strong>📈 Operations Directors</strong>
+                    Track sentiment trends across the entire client portfolio
+                </div>
+                <div class="use-case-item">
+                    <strong>🎯 Sales Teams</strong>
+                    Analyze exit interviews to reduce churn and improve pitches
+                </div>
+                <div class="use-case-item">
+                    <strong>🆕 Onboarding Specialists</strong>
+                    Measure sentiment during the first 90 days to catch issues early
+                </div>
+                <div class="use-case-item">
+                    <strong>🛠️ Support Leads</strong>
+                    Triage support tickets by urgency and sentiment
+                </div>
+                <div class="use-case-item">
+                    <strong>📊 Agency Founders</strong>
+                    Get portfolio-wide health scores for investor reporting
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="pricing-section" id="pricing">
+        <div class="container">
+            <div class="section-title">
+                <h2>Simple <span class="gradient" style="background:linear-gradient(135deg,#818cf8,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Pricing</span></h2>
+                <p>Buy once, own forever. No subscriptions, no hidden fees.</p>
+            </div>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h3>Standalone</h3>
+                    <div class="price">$14 <span>one-time</span></div>
+                    <div class="savings"></div>
+                    <ul>
+                        <li>Full Python CLI tool</li>
+                        <li>Sentiment analysis engine</li>
+                        <li>9-category theme detection</li>
+                        <li>Urgency scoring system</li>
+                        <li>JSON, Markdown, HTML outputs</li>
+                        <li>Bulk folder processing</li>
+                        <li>Lifetime updates</li>
+                    </ul>
+                    <a href="#" class="btn-primary">Buy Now — $14</a>
+                </div>
+                <div class="pricing-card featured">
+                    <div class="badge">Best Value</div>
+                    <h3>AI Revenue Toolkit Bundle</h3>
+                    <div class="price">$37 <span>one-time</span></div>
+                    <div class="savings">Save $21 (36% off $58)</div>
+                    <ul>
+                        <li>Feedback Analyzer (this tool)</li>
+                        <li>Cold Email Swipe File (180+ templates)</li>
+                        <li>Email Sequence Builder (62 templates)</li>
+                        <li>Agency Onboarding Playbook</li>
+                        <li>Performance Review Tool</li>
+                        <li>All future toolkit updates</li>
+                        <li>Commercial license included</li>
+                    </ul>
+                    <a href="#" class="btn-primary">Buy Bundle — $37</a>
+                </div>
+                <div class="pricing-card">
+                    <h3>Agency License</h3>
+                    <div class="price">$97 <span>one-time</span></div>
+                    <div class="savings"></div>
+                    <ul>
+                        <li>Everything in Standalone</li>
+                        <li>Multi-user team license</li>
+                        <li>White-label reporting</li>
+                        <li>Custom theme categories</li>
+                        <li>Priority email support</li>
+                        <li>Commercial resell rights</li>
+                        <li>Custom integrations</li>
+                    </ul>
+                    <a href="#" class="btn-primary">Buy Agency — $97</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section" id="faq">
+        <div class="container">
+            <div class="section-title">
+                <h2>Frequently Asked <span class="gradient" style="background:linear-gradient(135deg,#818cf8,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Questions</span></h2>
+            </div>
+            <div class="faq-list">
+                <div class="faq-item active">
+                    <div class="faq-question">What exactly does this tool do?</div>
+                    <div class="faq-answer">The AI Agency Client Feedback &amp; Sentiment Analyzer is a zero-dependency Python CLI tool that takes client feedback text (from surveys, emails, tickets, or review forms) and automatically classifies sentiment, detects key themes, flags urgency, extracts action items, and generates professional reports in JSON, Markdown, and HTML formats.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">Does this require an internet connection or API keys?</div>
+                    <div class="faq-answer">No. Zero. Zilch. The tool runs entirely offline with no external API calls, no cloud dependencies, and no API keys. It uses a built-in lexicon-based analysis engine that works on any machine with Python 3.6+.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">What input formats are supported?</div>
+                    <div class="faq-answer">You can pass feedback as: a single text string, a .txt file, a .md file, a JSON array of objects, a CSV file with a 'feedback' or 'text' column, or an entire folder of mixed-format files. The tool auto-detects format from the file extension.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">What output do I get?</div>
+                    <div class="faq-answer">Four formats: (1) A color-coded console summary, (2) structured JSON for dashboard/API integration, (3) a professional Markdown report for documentation/email, and (4) a self-contained HTML dashboard with visual indicators — perfect for sharing with clients or stakeholders.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">Can I add custom theme categories?</div>
+                    <div class="faq-answer">Yes — the Agency License includes custom theme configuration. You can define your own categories and keywords to match your specific business vertical, client types, or service offerings.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">What's included in the Bundle?</div>
+                    <div class="faq-answer">The AI Revenue Toolkit Bundle ($37) includes the Feedback Analyzer, Cold Email Swipe File (180+ proven templates across 20 industries), Email Sequence &amp; Nurture Builder (62 templates), Agency Onboarding Playbook (5-module guide), and the Agency Performance Review Tool. A $58+ value for $37.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">Is there a refund policy?</div>
+                    <div class="faq-answer">Absolutely. All purchases come with a 14-day money-back guarantee. If the tool doesn't work for your use case, email us and we'll refund the full amount — no questions asked.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Email Capture -->
+    <section class="email-section" id="download">
+        <div class="container">
+            <div class="email-box">
+                <h3>Get Early Access &amp; Exclusive Updates</h3>
+                <p>Join our mailing list for product updates, new template drops, and agency automation tips. No spam — ever.</p>
+                <form class="email-form" action="#" method="post" onsubmit="alert('Thanks for subscribing! We\'ll be in touch with updates.'); return false;">
+                    <input type="email" placeholder="you@agency.com" required>
+                    <button type="submit">Subscribe →</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>© 2026 <a href="#">SentimentPro AI</a> — Part of the AI Revenue Toolkit by <a href="https://tennie321.github.io/ai-revenue-toolkit/">Tennie321</a></p>
+            <p style="margin-top: 8px;">Questions? Email: sentimentpro@example.com</p>
+        </div>
+    </footer>
+
+    <script>
+        // FAQ toggle
+        document.querySelectorAll('.faq-question').forEach(q => {
+            q.addEventListener('click', () => {
+                const item = q.parentElement;
+                item.classList.toggle('active');
+            });
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+    </script>
+</body>
+</html>
